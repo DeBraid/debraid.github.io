@@ -56,7 +56,7 @@
   function loadTopic(id) {
     if (attachTopic(id)) return Promise.resolve();
     return loading[id] = loading[id] || new Promise((res, rej) => {
-      const sc = document.createElement('script'); sc.src = `questions/${id}.js?v=4`;
+      const sc = document.createElement('script'); sc.src = `questions/${id}.js?v=5`;
       sc.onload = () => attachTopic(id) ? res() : rej(new Error('no data'));
       sc.onerror = () => { delete loading[id]; sc.remove(); rej(new Error('load failed')); };
       document.head.appendChild(sc);
@@ -437,6 +437,7 @@
   // Pick the rabbit hole that fits a question best (keyword match), preferring the least-explored one.
   function holeFor(q) {
     const hs = (topicById(q.topic).holes || []).filter(h => h.all); if (!hs.length) return null;
+    const own = q.hole && hs.find(h => h.id === q.hole); if (own) return own; // questions can name their rabbit hole explicitly (round 4+)
     const text = `${q.q} ${q.c[0]} ${q.why}`, m = hs.filter(h => h.re.test(text)), pool = m.length ? m : hs;
     const left = h => h.all.filter(n => !isExplored(n.id)).length / h.all.length;
     return pool.slice().sort((a, b) => left(b) - left(a))[0];
